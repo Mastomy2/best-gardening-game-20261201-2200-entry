@@ -65,6 +65,46 @@ function text(ctx, str, x, y, size, color, align = 'left', weight = 'bold') {
   ctx.fillText(str, x, y);
 }
 
+/** The strip in front of the beds: a dirt path, wildflowers and a butterfly,
+ * so the frame has no dead flat-green band under the garden. */
+function drawGardenEdge(ctx, garden, now) {
+  // Dirt path Mina walks on, in front of the beds.
+  ctx.fillStyle = '#c9a86a';
+  roundRect(ctx, 330, 628, 540, 52, 26);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(120,85,40,0.35)';
+  for (const [sx, sy, r] of [[380, 648, 4], [470, 662, 3], [560, 644, 4], [660, 664, 3], [760, 650, 4], [820, 660, 3]]) {
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  // Wildflowers and grass tufts along the path edges.
+  const flowers = [[345, 600, '#ff8fb3'], [905, 596, '#fff'], [930, 640, '#ffd23e'], [300, 660, '#ff8fb3'], [890, 668, '#fff'], [352, 690, '#ffd23e']];
+  for (const [fx, fy, col] of flowers) {
+    ctx.strokeStyle = '#2e8b3a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(fx, fy + 12); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.fillStyle = col;
+    for (let i = 0; i < 5; i += 1) {
+      const a = (i / 5) * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 6, fy + Math.sin(a) * 6, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#ffd23e';
+    ctx.beginPath(); ctx.arc(fx, fy, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  // A butterfly drifting over the beds (kept in the open sky, left of the
+  // calendar panel, so it is never covered by a panel).
+  const bx = 700 + Math.sin(now / 2400) * 24, by = 120 + Math.cos(now / 1900) * 10;
+  const flap = Math.sin(now / 160) * 0.5;
+  ctx.fillStyle = '#ff9ff3';
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(flap * 0.3);
+  ctx.beginPath(); ctx.ellipse(-7, -4, 8, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(7, -4, 8, 5, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e060c8';
+  ctx.beginPath(); ctx.ellipse(-6, 4, 6, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6, 4, 6, 4, 0.4, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
 function drawSky(ctx, garden, now) {
   const pal = SEASON_COLORS[seasonName(garden)];
   const grad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
@@ -75,16 +115,16 @@ function drawSky(ctx, garden, now) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   // Sun with a smile, drifting slowly; clouds slide across the sky.
-  const sunX = 800 - ((now / 90000) % 60);
+  const sunX = 820 - ((now / 90000) % 60);
   ctx.fillStyle = '#ffd23e';
-  ctx.beginPath(); ctx.arc(sunX, 66, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sunX, 112, 34, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#e8a800'; ctx.lineWidth = 3;
   for (let i = 0; i < 8; i += 1) {
     const a = (i / 8) * Math.PI * 2;
-    ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * 42, 66 + Math.sin(a) * 42); ctx.lineTo(sunX + Math.cos(a) * 52, 66 + Math.sin(a) * 52); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * 42, 112 + Math.sin(a) * 42); ctx.lineTo(sunX + Math.cos(a) * 52, 112 + Math.sin(a) * 52); ctx.stroke();
   }
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  for (const [cx, cy, s] of [[180, 90, 1], [520, 60, 0.7], [860, 100, 0.85]]) {
+  for (const [cx, cy, s] of [[180, 120, 1], [520, 100, 0.7], [860, 130, 0.85]]) {
     const drift = ((now / 90000) * 40 + cx) % 1400;
     ctx.beginPath(); ctx.ellipse(drift - 60, cy, 46 * s, 16 * s, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(drift, cy - 8, 40 * s, 18 * s, 0, 0, Math.PI * 2); ctx.fill();
@@ -105,17 +145,25 @@ function drawBeds(ctx, garden, input, now) {
     for (let c = 0; c < BED_COLS; c += 1) {
       const p = plotRect(r, c);
       const plot = garden.beds[r][c];
-      // Soil.
-      ctx.fillStyle = plot.water > 0.5 ? '#4a2f18' : '#6b4423';
+      // Soil: warm tilled brown (bright enough to read as soil, not a void),
+      // darker and glossier when watered.
+      ctx.fillStyle = plot.water > 0.5 ? '#6b4423' : '#8a5a30';
       roundRect(ctx, p.x, p.y, p.w, p.h, 8);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+      // Speckled topsoil so the bed reads as earth, not a flat tile.
+      ctx.fillStyle = 'rgba(255,220,170,0.20)';
+      for (let i = 0; i < 6; i += 1) {
+        const sx = p.x + 14 + ((r * 7 + c * 13 + i * 29) % (p.w - 28));
+        const sy = p.y + 12 + ((r * 11 + c * 5 + i * 17) % (p.h - 24));
+        ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(60,35,10,0.35)';
       ctx.lineWidth = 2;
       for (let i = 1; i < 4; i += 1) {
         ctx.beginPath(); ctx.moveTo(p.x + 8, p.y + (p.h / 4) * i); ctx.lineTo(p.x + p.w - 8, p.y + (p.h / 4) * i); ctx.stroke();
       }
       if (plot.water > 0.5) {
-        ctx.fillStyle = 'rgba(80,160,255,0.25)';
+        ctx.fillStyle = 'rgba(80,160,255,0.12)';
         roundRect(ctx, p.x, p.y, p.w, p.h, 8);
         ctx.fill();
       }
@@ -129,7 +177,9 @@ function drawBeds(ctx, garden, input, now) {
           roundRect(ctx, p.x + 3, p.y + 3, p.w - 6, p.h - 6, 8);
           ctx.stroke();
         }
-        drawPlant(ctx, plot.crop, stage, p.x + p.w / 2, p.y + p.h - 14, 62);
+        // Plants fill the plot: a big plant reads as a garden, a small
+        // sprig on a dark tile reads as an empty bed.
+        drawPlant(ctx, plot.crop, stage, p.x + p.w / 2, p.y + p.h - 10, 96);
         if (stage === 3) text(ctx, 'READY!', p.x + p.w / 2, p.y + 16, 13, '#ffe14d', 'center');
         else text(ctx, STAGE_NAMES[stage], p.x + p.w / 2, p.y + 14, 11, 'rgba(255,255,255,0.85)', 'center');
       } else {
@@ -153,6 +203,9 @@ function drawGardener(ctx, garden, now) {
   const x = g.x, y = g.y + bob;
   ctx.save();
   ctx.translate(x, y);
+  // Mina reads at a glance: drawn ~1.45x so the gardener and her watering
+  // can are a real character, not a small icon in the void.
+  ctx.scale(1.45, 1.45);
   ctx.scale(g.facing, 1);
   // Legs and overalls.
   ctx.fillStyle = '#3b6ea5';
@@ -190,7 +243,7 @@ function drawGardener(ctx, garden, now) {
   if (garden.waterAnim && (garden.waterAnim.frozen || now < garden.waterAnim.until)) {
     const p = plotRect(garden.waterAnim.row, garden.waterAnim.col);
     const t = garden.waterAnim.frozen ? 0.5 : 1 - (garden.waterAnim.until - now) / 900;
-    const fromX = x + 76, fromY = y - 59;
+    const fromX = x + 76 * 1.45, fromY = y - 59 * 1.45;
     const toX = p.x + p.w / 2, toY = p.y + p.h / 2;
     ctx.fillStyle = '#6db7ff';
     for (let i = 0; i < 9; i += 1) {
@@ -224,7 +277,8 @@ function drawInventory(ctx, garden) {
     roundRect(ctx, 28, y, 260, 44, 8);
     ctx.fill();
     if (selected) { ctx.strokeStyle = '#e8a800'; ctx.lineWidth = 3; roundRect(ctx, 28, y, 260, 44, 8); ctx.stroke(); }
-    drawPlant(ctx, id, 2, 52, y + 36, 26);
+    // Distinct mature-crop icon per row, big enough to tell apart.
+    drawPlant(ctx, id, 3, 52, y + 36, 34);
     text(ctx, crop.name, 72, y + 15, 15, '#3a2a12');
     text(ctx, `${crop.blurb}`, 72, y + 33, 11, '#7a5a2a', 'left', 'normal');
     text(ctx, `×${garden.seeds[id]}`, 252, y + 22, 18, '#2e6b1e', 'center');
@@ -313,6 +367,7 @@ export function draw(ctx, garden, input, now, screen) {
   drawSky(ctx, garden, now);
   drawTopBar(ctx, garden);
   drawBeds(ctx, garden, input, now);
+  drawGardenEdge(ctx, garden, now);
   drawGardener(ctx, garden, now);
   drawInventory(ctx, garden);
   drawCalendar(ctx, garden);

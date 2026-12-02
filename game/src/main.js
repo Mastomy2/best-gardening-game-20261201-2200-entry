@@ -69,7 +69,7 @@ function handleClick(now) {
   const plot = plotAt(click.x, click.y);
   if (plot) {
     garden.gardener.x = Math.min(820, Math.max(360, click.x));
-    garden.gardener.y = 618;
+    garden.gardener.y = 648;
     garden.gardener.facing = click.x >= garden.gardener.x ? 1 : -1;
     useToolOnPlot(plot.row, plot.col, now);
   }

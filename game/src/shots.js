@@ -34,7 +34,7 @@ export function stageShot(name, garden) {
     garden.seeds = { tomato: 4, carrot: 5, pumpkin: 3, sunflower: 3 };
     garden.harvest = { tomato: 0, carrot: 1, pumpkin: 0, sunflower: 0 };
     garden.coins = 31;
-    garden.gardener.x = 470; garden.gardener.y = 610; garden.gardener.tool = 'can';
+    garden.gardener.x = 470; garden.gardener.y = 650; garden.gardener.tool = 'can';
   } else if (name === 'summer') {
     garden.seasonIdx = 1; garden.day = 5;
     mixBeds(garden, [
@@ -47,7 +47,7 @@ export function stageShot(name, garden) {
     garden.coins = 64;
     garden.totalHarvested = 11;
     garden.totalEarned = 89;
-    garden.gardener.x = 620; garden.gardener.y = 620; garden.gardener.tool = 'can';
+    garden.gardener.x = 620; garden.gardener.y = 650; garden.gardener.tool = 'can';
     garden.waterAnim = { row: 1, col: 1, until: 0, frozen: true };
   } else if (name === 'harvest') {
     garden.seasonIdx = 2; garden.day = 6;
@@ -61,7 +61,7 @@ export function stageShot(name, garden) {
     garden.coins = 128;
     garden.totalHarvested = 23;
     garden.totalEarned = 214;
-    garden.gardener.x = 560; garden.gardener.y = 615; garden.gardener.tool = 'can';
+    garden.gardener.x = 560; garden.gardener.y = 650; garden.gardener.tool = 'can';
     garden.gardener.seed = 'pumpkin';
   } else {
     // Cover: Summer day 3, every growth stage visible at once.
@@ -76,10 +76,10 @@ export function stageShot(name, garden) {
     garden.coins = 48;
     garden.totalHarvested = 7;
     garden.totalEarned = 52;
-    garden.gardener.x = 600; garden.gardener.y = 618; garden.gardener.tool = 'can';
+    garden.gardener.x = 600; garden.gardener.y = 650; garden.gardener.tool = 'can';
     garden.waterAnim = { row: 0, col: 1, until: 0, frozen: true };
   }
-  garden.dayGoal = 40 + (garden.seasonIdx * 7 + garden.day - 1) * 6;
+  garden.dayGoal = 40 + (garden.seasonIdx * 7 + garden.day - 1) * 4;
   garden.earnedToday = Math.floor(rng() * 20);
   garden.toast = '';
   garden.toastUntil = 0;

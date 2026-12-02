@@ -33,7 +33,7 @@ export function createGarden() {
     seasonIdx: 0,
     earnedToday: 0,
     dayGoal: 40,
-    gardener: { x: 640, y: 640, tool: 'can', seed: 'tomato', facing: 1 },
+    gardener: { x: 640, y: 648, tool: 'can', seed: 'tomato', facing: 1 },
     toast: '',
     toastUntil: 0,
     waterAnim: null, // {x, y, until} while droplets fall
@@ -139,7 +139,7 @@ export function nextDay(garden, now) {
     garden.seasonIdx = (garden.seasonIdx + 1) % SEASONS.length;
     if (garden.seasonIdx === 0) garden.over = true; // a full year is a complete run
   }
-  garden.dayGoal = 40 + (garden.seasonIdx * DAYS_PER_SEASON + garden.day - 1) * 6;
+  garden.dayGoal = 40 + (garden.seasonIdx * DAYS_PER_SEASON + garden.day - 1) * 4;
   garden.earnedToday = 0;
   say(garden, `Day ${garden.day} of ${seasonName(garden)} — the garden grows!`, now);
 }

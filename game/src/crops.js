@@ -18,9 +18,17 @@ export const CROPS = {
     name: 'Sunflower', seedPrice: 4, sellPrice: 10, growDays: 3, season: 'Summer',
     leaf: '#3c9a3c', fruit: '#ffd23e', blurb: 'Tall and bright, loves Summer',
   },
+  strawberry: {
+    name: 'Strawberry', seedPrice: 4, sellPrice: 11, growDays: 2, season: 'Spring',
+    leaf: '#2e8b3a', fruit: '#ff4d6d', blurb: 'Fast berries, loves Spring rain',
+  },
+  corn: {
+    name: 'Corn', seedPrice: 6, sellPrice: 14, growDays: 4, season: 'Summer',
+    leaf: '#4a9a3a', fruit: '#ffd23e', blurb: 'Tall golden stalks, loves Summer',
+  },
 };
 
-export const CROP_ORDER = ['tomato', 'carrot', 'pumpkin', 'sunflower'];
+export const CROP_ORDER = ['tomato', 'carrot', 'pumpkin', 'sunflower', 'strawberry', 'corn'];
 export const STAGE_NAMES = ['Seed', 'Sprout', 'Growing', 'Ready!'];
 
 /** Growth 0..1 maps to a stage index 0..3. */
@@ -97,6 +105,36 @@ export function drawPlant(ctx, cropId, stage, x, y, s) {
       ctx.beginPath(); ctx.ellipse(0, -s * 0.08, s * 0.15, s * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#3c7a2e';
       ctx.beginPath(); ctx.moveTo(0, -s * 0.3); ctx.quadraticCurveTo(s * 0.06, -s * 0.42, s * 0.12, -s * 0.4); ctx.stroke();
+    } else if (cropId === 'strawberry') {
+      // Low spreading berry bush: pink-red berries with white flowers.
+      ctx.fillStyle = crop.leaf;
+      for (const [dx, dy, r] of [[-0.24, -0.1, 0.18], [0.24, -0.1, 0.18], [0, -0.22, 0.2], [-0.12, -0.02, 0.16], [0.12, -0.02, 0.16]]) {
+        ctx.beginPath(); ctx.arc(dx * s, dy * s, r * s, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = crop.fruit;
+      for (const [dx, dy] of [[-0.18, -0.08], [0.16, -0.12], [0.02, -0.2], [-0.05, 0.02], [0.2, 0.0]]) {
+        ctx.beginPath(); ctx.arc(dx * s, dy * s, s * 0.07, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-s * 0.22, -s * 0.26, s * 0.04, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(s * 0.2, -s * 0.28, s * 0.04, 0, Math.PI * 2); ctx.fill();
+    } else if (cropId === 'corn') {
+      // Tall stalk: long leaves, a golden cob mid-stem, tassel on top.
+      ctx.strokeStyle = '#3c7a2e';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.72); ctx.stroke();
+      ctx.fillStyle = crop.leaf;
+      ctx.beginPath(); ctx.ellipse(-s * 0.2, -s * 0.3, s * 0.2, s * 0.07, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s * 0.2, -s * 0.45, s * 0.2, s * 0.07, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-s * 0.16, -s * 0.58, s * 0.16, s * 0.06, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = crop.fruit;
+      ctx.beginPath(); ctx.ellipse(s * 0.1, -s * 0.32, s * 0.09, s * 0.17, 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#7a9a3a';
+      ctx.lineWidth = Math.max(1.5, s * 0.02);
+      for (let i = 0; i < 3; i += 1) {
+        ctx.beginPath(); ctx.moveTo(s * 0.04, -s * (0.2 + i * 0.09)); ctx.lineTo(s * 0.16, -s * (0.2 + i * 0.09)); ctx.stroke();
+      }
+      ctx.strokeStyle = '#e8c33a';
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.72); ctx.lineTo(-s * 0.08, -s * 0.84); ctx.moveTo(0, -s * 0.72); ctx.lineTo(0, -s * 0.86); ctx.moveTo(0, -s * 0.72); ctx.lineTo(s * 0.08, -s * 0.84); ctx.stroke();
     } else {
       // Tomato vine: leafy bush with red fruit.
       ctx.fillStyle = crop.leaf;

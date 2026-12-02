@@ -27,7 +27,7 @@ export function createGarden() {
   return {
     beds,
     seeds: { ...START_SEEDS },
-    harvest: { tomato: 0, carrot: 0, pumpkin: 0, sunflower: 0 },
+    harvest: { tomato: 0, carrot: 0, pumpkin: 0, sunflower: 0, strawberry: 0, corn: 0 },
     coins: START_COINS,
     day: 1,
     seasonIdx: 0,

@@ -38,7 +38,7 @@ function useToolOnPlot(row, col, now) {
   } else if (plot.crop) {
     if (waterPlot(garden, row, col, now)) soundWater();
   } else {
-    say(garden, 'Empty bed — pick a seed (1–4) and plant it!', now);
+    say(garden, 'Empty bed — pick a seed (1–6) and plant it!', now);
   }
 }
 
@@ -59,8 +59,8 @@ function handleClick(now) {
   if (inRect(click.x, click.y, NEXT_DAY_BUTTON)) { nextDay(garden, now); soundDay(); return; }
   if (inRect(click.x, click.y, BUY_BUTTON)) { if (buySeed(garden, garden.gardener.seed, now)) soundCoin(); return; }
   // Inventory seed rows select that seed.
-  if (click.x >= 28 && click.x <= 288 && click.y >= 128 && click.y < 128 + 4 * 52) {
-    const idx = Math.floor((click.y - 128) / 52);
+  if (click.x >= 28 && click.x <= 288 && click.y >= 128 && click.y < 128 + 6 * 44) {
+    const idx = Math.floor((click.y - 128) / 44);
     garden.gardener.tool = 'seed';
     garden.gardener.seed = CROP_ORDER[idx];
     return;

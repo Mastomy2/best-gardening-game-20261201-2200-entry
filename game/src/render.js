@@ -36,16 +36,19 @@ export function plotAt(x, y) {
 }
 
 // Toolbar buttons at the bottom, left to right; main.js hit-tests these rects.
+// Six seed buttons, narrowed to fit: can 120 + 6×92 seed + sell 100 + next 110.
 export const TOOL_BUTTONS = [
-  { id: 'can', label: '💧 Watering Can', key: 'W', x: 330, y: 716, w: 150, h: 52 },
-  { id: 'seed-tomato', label: '🍅 Tomato', key: '1', x: 492, y: 716, w: 108, h: 52 },
-  { id: 'seed-carrot', label: '🥕 Carrot', key: '2', x: 612, y: 716, w: 108, h: 52 },
-  { id: 'seed-pumpkin', label: '🎃 Pumpkin', key: '3', x: 732, y: 716, w: 118, h: 52 },
-  { id: 'seed-sunflower', label: '🌻 Sunflower', key: '4', x: 862, y: 716, w: 128, h: 52 },
+  { id: 'can', label: '💧 Water Can', key: 'W', x: 306, y: 716, w: 120, h: 52 },
+  { id: 'seed-tomato', label: '🍅 Tomato', key: '1', x: 432, y: 716, w: 92, h: 52 },
+  { id: 'seed-carrot', label: '🥕 Carrot', key: '2', x: 530, y: 716, w: 92, h: 52 },
+  { id: 'seed-pumpkin', label: '🎃 Pumpkin', key: '3', x: 628, y: 716, w: 92, h: 52 },
+  { id: 'seed-sunflower', label: '🌻 Sunflower', key: '4', x: 726, y: 716, w: 92, h: 52 },
+  { id: 'seed-strawberry', label: '🍓 Strawberry', key: '5', x: 824, y: 716, w: 92, h: 52 },
+  { id: 'seed-corn', label: '🌽 Corn', key: '6', x: 922, y: 716, w: 92, h: 52 },
 ];
-export const SELL_BUTTON = { x: 1006, y: 716, w: 120, h: 52 };
-export const NEXT_DAY_BUTTON = { x: 1138, y: 716, w: 126, h: 52 };
-export const BUY_BUTTON = { x: 168, y: 486, w: 120, h: 40 };
+export const SELL_BUTTON = { x: 1020, y: 716, w: 96, h: 52 };
+export const NEXT_DAY_BUTTON = { x: 1122, y: 716, w: 118, h: 52 };
+export const BUY_BUTTON = { x: 168, y: 566, w: 120, h: 40 };
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -167,6 +170,19 @@ function drawBeds(ctx, garden, input, now) {
         roundRect(ctx, p.x, p.y, p.w, p.h, 8);
         ctx.fill();
       }
+      if (seasonName(garden) === 'Winter') {
+        // A thin dusting of snow on the soil: the bed still reads as a bed,
+        // but the season reads as Winter at a glance.
+        ctx.fillStyle = 'rgba(255,255,255,0.20)';
+        roundRect(ctx, p.x, p.y, p.w, p.h, 8);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        for (let i = 0; i < 5; i += 1) {
+          const sx = p.x + 16 + ((r * 5 + c * 9 + i * 23) % (p.w - 32));
+          const sy = p.y + 10 + ((r * 7 + c * 3 + i * 19) % (p.h - 20));
+          ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       if (plot.crop) {
         const stage = stageOf(plot.growth);
         if (stage === 3) {
@@ -268,7 +284,7 @@ function panel(ctx, x, y, w, h, title) {
 }
 
 function drawInventory(ctx, garden) {
-  panel(ctx, 16, 80, 284, 470, '🎒 SEED & HARVEST');
+  panel(ctx, 16, 80, 284, 570, '🎒 SEED & HARVEST');
   let y = 122;
   for (const id of CROP_ORDER) {
     const crop = CROPS[id];
@@ -279,10 +295,10 @@ function drawInventory(ctx, garden) {
     if (selected) { ctx.strokeStyle = '#e8a800'; ctx.lineWidth = 3; roundRect(ctx, 28, y, 260, 44, 8); ctx.stroke(); }
     // Distinct mature-crop icon per row, big enough to tell apart.
     drawPlant(ctx, id, 3, 52, y + 36, 34);
-    text(ctx, crop.name, 72, y + 15, 15, '#3a2a12');
-    text(ctx, `${crop.blurb}`, 72, y + 33, 11, '#7a5a2a', 'left', 'normal');
+    text(ctx, crop.name, 72, y + 13, 15, '#3a2a12');
+    text(ctx, `${crop.blurb}`, 72, y + 30, 11, '#7a5a2a', 'left', 'normal');
     text(ctx, `×${garden.seeds[id]}`, 252, y + 22, 18, '#2e6b1e', 'center');
-    y += 52;
+    y += 44;
   }
   text(ctx, 'HARVEST BASKET', 32, y + 8, 12, '#7a5a2a');
   y += 34;
@@ -292,13 +308,20 @@ function drawInventory(ctx, garden) {
     const bonus = isInSeason(garden, id) ? ' ★2x' : '';
     text(ctx, `${crop.name} ×${garden.harvest[id]}`, 32, y, 15, '#3a2a12', 'left', 'normal');
     text(ctx, `${price}c each${bonus}`, 288, y, 13, '#8a6d1a', 'right', 'normal');
-    y += 26;
+    y += 22;
   }
   ctx.fillStyle = '#2e8b3a';
   roundRect(ctx, BUY_BUTTON.x, BUY_BUTTON.y, BUY_BUTTON.w, BUY_BUTTON.h, 8);
   ctx.fill();
   text(ctx, 'BUY SEED (B)', BUY_BUTTON.x + BUY_BUTTON.w / 2, BUY_BUTTON.y + 21, 13, '#fff', 'center');
   text(ctx, `Selected: ${CROPS[garden.gardener.seed].name} — ${CROPS[garden.gardener.seed].seedPrice}c`, 32, BUY_BUTTON.y + 58, 12, '#7a5a2a', 'left', 'normal');
+}
+
+/** Season-bonus line: Winter has no in-season crop, so say so instead of crashing. */
+function bonusCropText(garden) {
+  const id = Object.keys(CROPS).find((k) => CROPS[k].season === seasonName(garden));
+  if (!id) return `No crop is in season in ${seasonName(garden)} — everything still grows`;
+  return `Season bonus: ${CROPS[id].name} sells 2× in ${seasonName(garden)}`;
 }
 
 function drawCalendar(ctx, garden) {
@@ -322,7 +345,7 @@ function drawCalendar(ctx, garden) {
     text(ctx, current ? `Day ${garden.day} of ${DAYS_PER_SEASON}` : `${DAYS_PER_SEASON} days`, 1232, y + 16, 12, '#7a5a2a', 'right', 'normal');
     y += 62;
   }
-  text(ctx, `Season bonus: ${CROPS[Object.keys(CROPS).find((id) => CROPS[id].season === seasonName(garden))].name} sells 2× in ${seasonName(garden)}`, 886, y + 12, 13, '#8a6d1a', 'left', 'normal');
+  text(ctx, bonusCropText(garden), 886, y + 12, 13, '#8a6d1a', 'left', 'normal');
   text(ctx, 'Water carries between days —', 886, y + 36, 13, '#7a5a2a', 'left', 'normal');
   text(ctx, 'a soaked bed still grows tomorrow.', 886, y + 58, 13, '#7a5a2a', 'left', 'normal');
   text(ctx, `Day goal: earn ${garden.dayGoal}c today (${garden.earnedToday}c so far)`, 886, y + 86, 13, '#2e6b1e');
@@ -339,18 +362,18 @@ function drawToolbar(ctx, garden) {
     ctx.lineWidth = active ? 3 : 2;
     roundRect(ctx, btn.x, btn.y, btn.w, btn.h, 10);
     ctx.stroke();
-    text(ctx, btn.label, btn.x + btn.w / 2, btn.y + 18, 14, '#3a2a12', 'center');
+    text(ctx, btn.label, btn.x + btn.w / 2, btn.y + 18, btn.id.startsWith('seed-') ? 13 : 14, '#3a2a12', 'center');
     text(ctx, `key ${btn.key}`, btn.x + btn.w / 2, btn.y + 38, 11, '#7a5a2a', 'center', 'normal');
   }
   ctx.fillStyle = '#2e8b3a';
   roundRect(ctx, SELL_BUTTON.x, SELL_BUTTON.y, SELL_BUTTON.w, SELL_BUTTON.h, 10);
   ctx.fill();
-  text(ctx, '💰 SELL (S)', SELL_BUTTON.x + SELL_BUTTON.w / 2, SELL_BUTTON.y + 26, 15, '#fff', 'center');
+  text(ctx, '💰 SELL (S)', SELL_BUTTON.x + SELL_BUTTON.w / 2, SELL_BUTTON.y + 26, 13, '#fff', 'center');
   ctx.fillStyle = '#3b6ea5';
   roundRect(ctx, NEXT_DAY_BUTTON.x, NEXT_DAY_BUTTON.y, NEXT_DAY_BUTTON.w, NEXT_DAY_BUTTON.h, 10);
   ctx.fill();
-  text(ctx, '🌙 NEXT DAY (N)', NEXT_DAY_BUTTON.x + NEXT_DAY_BUTTON.w / 2, NEXT_DAY_BUTTON.y + 26, 14, '#fff', 'center');
-  text(ctx, 'Click a plot to plant / water / harvest  •  Arrow keys or click to walk  •  1–4 seeds, W can, E harvest, N next day', 330, 700, 13, '#4a3a20', 'left', 'normal');
+  text(ctx, '🌙 NEXT DAY (N)', NEXT_DAY_BUTTON.x + NEXT_DAY_BUTTON.w / 2, NEXT_DAY_BUTTON.y + 26, 13, '#fff', 'center');
+  text(ctx, 'Click a plot to plant / water / harvest  •  Arrow keys or click to walk  •  1–6 seeds, W can, E harvest, N next day', 330, 700, 13, '#4a3a20', 'left', 'normal');
 }
 
 function drawTopBar(ctx, garden) {
@@ -391,7 +414,7 @@ export function draw(ctx, garden, input, now, screen) {
     text(ctx, 'Plant seeds • Water the beds • Harvest & sell', 640, 348, 17, '#5c3a17', 'center', 'normal');
     text(ctx, 'In-season crops sell for DOUBLE.', 640, 380, 17, '#8a6d1a', 'center');
     text(ctx, 'Click or press any key to start', 640, 440, 19, '#2e8b3a', 'center');
-    text(ctx, 'Arrow keys / click to walk  •  1–4 seeds  •  W watering can  •  E harvest  •  N next day', 640, 490, 14, '#7a5a2a', 'center', 'normal');
+    text(ctx, 'Arrow keys / click to walk  •  1–6 seeds  •  W watering can  •  E harvest  •  N next day', 640, 490, 14, '#7a5a2a', 'center', 'normal');
   }
   if (screen === SCREEN_OVER) {
     ctx.fillStyle = 'rgba(20,30,10,0.6)';

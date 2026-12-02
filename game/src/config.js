@@ -26,7 +26,7 @@ export const GARDEN_Y = 150;
 export const START_COINS = 25;
 export const SEED_BONUS = 2; // in-season crops sell for 2x
 export const WATER_PER_DAY = 0.5; // soil moisture lost each night
-export const START_SEEDS = { tomato: 3, carrot: 3, pumpkin: 2, sunflower: 2 };
+export const START_SEEDS = { tomato: 3, carrot: 3, pumpkin: 2, sunflower: 2, strawberry: 3, corn: 2 };
 
 // Coins earned per harvest are the score: the day goal is to beat yesterday.
 export const DAY_GOAL_START = 40;
